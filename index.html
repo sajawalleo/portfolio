@@ -13,6 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://sajawal-dastagir.vercel.app/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d3e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3ESD%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -132,9 +133,53 @@
   .contact .cta { justify-content: center; }
   footer { text-align: center; color: var(--muted); font-size: var(--fs-sm); padding: 40px var(--gutter) 48px; }
 
-  .lightbox { position: fixed; inset: 0; background: rgba(5,12,12,.9); display: none; place-items: center; z-index: 50; padding: 16px; cursor: zoom-out; }
-  .lightbox.on { display: grid; }
+  .lightbox { position: fixed; inset: 0; background: rgba(5,12,12,.9); place-items: center; z-index: 50; padding: 16px; cursor: zoom-out; }
   .lightbox img { max-width: 100%; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+
+  /* ---------- Motion ---------- */
+  .fill { width: var(--w); }
+  .stat b span { display: inline; font-size: inherit; color: inherit; margin: 0; font-variant-numeric: tabular-nums; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: var(--brand); transform-origin: 0 50%; transform: scaleX(0); z-index: 30; }
+  nav { transition: box-shadow .3s ease; }
+  nav.scrolled { box-shadow: 0 6px 20px rgba(16,32,31,.08); }
+  .links a { transition: color .2s ease, background-color .2s ease; }
+  .links a.active { color: var(--ink); background: var(--brand-soft); }
+  .btn { transition: transform .2s ease, box-shadow .2s ease; }
+  .btn:hover { box-shadow: 0 8px 20px rgba(16,32,31,.12); }
+  .card, .step, .box, .stat { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+  .card:hover, .step:hover, .stat:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(16,32,31,.06), 0 16px 36px rgba(16,32,31,.10); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+  .card img { transition: transform .5s ease; }
+  .chip { transition: border-color .2s ease, color .2s ease; }
+  .chip:hover { border-color: var(--brand); color: var(--brand); }
+  .dot { animation: pulse 2.4s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 70%, 100% { box-shadow: 0 0 0 9px rgba(34,197,94,0); } }
+  .lightbox { display: grid; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+  .lightbox.on { opacity: 1; visibility: visible; }
+  .lightbox img { transform: scale(.96); transition: transform .3s ease; }
+  .lightbox.on img { transform: none; }
+
+  .js .intro { opacity: 0; transform: translateY(16px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--d) * 110ms + 80ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease, border-color .3s ease; transition-delay: var(--stagger, 0ms); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.in.card:hover, .js .reveal.in.step:hover { transform: translateY(-4px); }
+  .js .reveal.done { transition-duration: .3s; transition-delay: 0ms; }
+  .js .skills .fill { width: 0; transition: width 1.1s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 70ms + 200ms); }
+  .js .skills.in .fill { width: var(--w); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .intro, .js .reveal { opacity: 1; transform: none; }
+    .js .skills .fill { width: var(--w); }
+    .progress { display: none; }
+  }
+
+  /* Odd last work card spans full width */
+  @media (min-width: 861px) {
+    .work .card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
+    .work .card:last-child:nth-child(odd) .shot { flex: 0 0 55%; aspect-ratio: 16 / 10; border-bottom: 0; border-right: 1px solid var(--line); }
+  }
 
   @media (max-width: 1024px) {
     .flow { grid-template-columns: repeat(3, 1fr); }
@@ -159,6 +204,7 @@
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <nav>
   <div class="wrap">
@@ -172,43 +218,43 @@
 </nav>
 
 <header class="hero wrap" id="top">
-  <span class="eyebrow"><span class="dot"></span>Shopify · AI · E-commerce Operations</span>
-  <h1>E-commerce &amp; Shopify Specialist.<br><em>AI-powered</em>, built for scale.</h1>
-  <p class="lead">I'm Sajawal, and I run high-volume Shopify catalogues. Using Claude, ChatGPT, Gemini and Python, I turn raw supplier data into polished, ready-to-sell product listings: <b>400+ products every day</b>, with consistent quality.</p>
-  <div class="cta">
+  <span class="eyebrow intro" style="--d:0"><span class="dot"></span>Shopify · AI · E-commerce Operations</span>
+  <h1 class="intro" style="--d:1">E-commerce &amp; Shopify Specialist.<br><em>AI-powered</em>, built for scale.</h1>
+  <p class="lead intro" style="--d:2">I'm Sajawal, and I run high-volume Shopify catalogues. Using Claude, ChatGPT, Gemini and Python, I turn raw supplier data into polished, ready-to-sell product listings: <b>400+ products every day</b>, with consistent quality.</p>
+  <div class="cta intro" style="--d:3">
     <a class="btn primary" href="files/Sajawal_Dastagir_CV.pdf" download>↓ Download CV</a>
     <a class="btn" href="#work">View work samples</a>
     <a class="btn" href="https://wa.me/923145665459" target="_blank" rel="noopener">WhatsApp</a>
   </div>
-  <div class="stats">
-    <div class="stat"><b>400+</b><span>Products uploaded per day</span></div>
-    <div class="stat"><b>2+ yrs</b><span>Shopify &amp; e-commerce experience</span></div>
-    <div class="stat"><b>3 AI tools</b><span>Claude · ChatGPT · Gemini</span></div>
-    <div class="stat"><b>4</b><span>Languages spoken</span></div>
+  <div class="stats intro" style="--d:4">
+    <div class="stat"><b><span data-count="400">400</span>+</b><span>Products uploaded per day</span></div>
+    <div class="stat"><b><span data-count="2">2</span>+ yrs</b><span>Shopify &amp; e-commerce experience</span></div>
+    <div class="stat"><b><span data-count="3">3</span> AI tools</b><span>Claude · ChatGPT · Gemini</span></div>
+    <div class="stat"><b><span data-count="4">4</span></b><span>Languages spoken</span></div>
   </div>
 </header>
 
 <section id="skills">
   <div class="wrap">
-    <div class="sec-head"><small>Skills</small><h2>What I bring to your team</h2>
+    <div class="sec-head reveal"><small>Skills</small><h2>What I bring to your team</h2>
       <p>Strongest in Shopify operations, AI-assisted content and spreadsheets, with practical Python for data collection.</p></div>
-    <div class="skills">
-      <div class="sk"><b>Shopify</b><span class="lvl">Expert</span><div class="track"><div class="fill" style="width:95%"></div></div></div>
-      <div class="sk"><b>AI Tools &amp; Prompting</b><span class="lvl">Expert</span><div class="track"><div class="fill" style="width:95%"></div></div></div>
-      <div class="sk"><b>Content Writing</b><span class="lvl">Expert</span><div class="track"><div class="fill" style="width:90%"></div></div></div>
-      <div class="sk"><b>HTML &amp; CSS</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="width:85%"></div></div></div>
-      <div class="sk"><b>Spreadsheets</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="width:85%"></div></div></div>
-      <div class="sk"><b>AI Image Generation</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="width:75%"></div></div></div>
-      <div class="sk"><b>Google Docs</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="width:75%"></div></div></div>
-      <div class="sk"><b>Python &amp; Web Scraping</b><span class="lvl">Intermediate</span><div class="track"><div class="fill" style="width:40%"></div></div></div>
+    <div class="skills reveal">
+      <div class="sk"><b>Shopify</b><span class="lvl">Expert</span><div class="track"><div class="fill" style="--w:95%"></div></div></div>
+      <div class="sk"><b>AI Tools &amp; Prompting</b><span class="lvl">Expert</span><div class="track"><div class="fill" style="--w:95%"></div></div></div>
+      <div class="sk"><b>Content Writing</b><span class="lvl">Expert</span><div class="track"><div class="fill" style="--w:90%"></div></div></div>
+      <div class="sk"><b>HTML &amp; CSS</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="--w:85%"></div></div></div>
+      <div class="sk"><b>Spreadsheets</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="--w:85%"></div></div></div>
+      <div class="sk"><b>AI Image Generation</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="--w:75%"></div></div></div>
+      <div class="sk"><b>Google Docs</b><span class="lvl">Advanced</span><div class="track"><div class="fill" style="--w:75%"></div></div></div>
+      <div class="sk"><b>Python &amp; Web Scraping</b><span class="lvl">Intermediate</span><div class="track"><div class="fill" style="--w:40%"></div></div></div>
     </div>
   </div>
 </section>
 
 <section id="experience">
   <div class="wrap">
-    <div class="sec-head"><small>Experience</small><h2>Where I've been working</h2></div>
-    <div class="job">
+    <div class="sec-head reveal"><small>Experience</small><h2>Where I've been working</h2></div>
+    <div class="job reveal">
       <div class="job-top">
         <div><h3>E-commerce &amp; Shopify Specialist (AI-Assisted Operations)</h3><div class="co">Linknbit · Rawalpindi, Pakistan</div></div>
         <div class="when">Jul 2024 – Present</div>
@@ -227,23 +273,23 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><small>Process</small><h2>How I upload 400+ products a day</h2></div>
+    <div class="sec-head reveal"><small>Process</small><h2>How I upload 400+ products a day</h2></div>
     <div class="flow">
-      <div class="step"><i>1</i><h4>Collect</h4><p>Scrape supplier sites with Python or import supplier files.</p></div>
-      <div class="step"><i>2</i><h4>Clean</h4><p>Remove duplicates, fix prices, standardise sizes &amp; colours in Sheets.</p></div>
-      <div class="step"><i>3</i><h4>Enrich with AI</h4><p>Titles, descriptions, tags and images with Claude, ChatGPT &amp; Gemini.</p></div>
-      <div class="step"><i>4</i><h4>Import</h4><p>Map to the Shopify CSV template and bulk import.</p></div>
-      <div class="step"><i>5</i><h4>QA &amp; Report</h4><p>Spot-check the storefront, log the batch, update the client report.</p></div>
+      <div class="step reveal"><i>1</i><h4>Collect</h4><p>Scrape supplier sites with Python or import supplier files.</p></div>
+      <div class="step reveal"><i>2</i><h4>Clean</h4><p>Remove duplicates, fix prices, standardise sizes &amp; colours in Sheets.</p></div>
+      <div class="step reveal"><i>3</i><h4>Enrich with AI</h4><p>Titles, descriptions, tags and images with Claude, ChatGPT &amp; Gemini.</p></div>
+      <div class="step reveal"><i>4</i><h4>Import</h4><p>Map to the Shopify CSV template and bulk import.</p></div>
+      <div class="step reveal"><i>5</i><h4>QA &amp; Report</h4><p>Spot-check the storefront, log the batch, update the client report.</p></div>
     </div>
   </div>
 </section>
 
 <section id="work">
   <div class="wrap">
-    <div class="sec-head"><small>Work Samples</small><h2>Proof of skills</h2>
+    <div class="sec-head reveal"><small>Work Samples</small><h2>Proof of skills</h2>
       <p>Demo projects that recreate my daily workflow. Click any screenshot to enlarge it, or download the real files.</p></div>
     <div class="work">
-      <article class="card">
+      <article class="card reveal">
         <div class="shot"><img src="assets/shot-shopify-import.png" alt="Shopify bulk import CSV with 420 products" loading="lazy"></div>
         <div class="body">
           <div class="tags"><span class="tag">Shopify</span><span class="tag">Bulk CSV</span><span class="tag">Catalogue</span></div>
@@ -252,7 +298,7 @@
           <div class="dl"><a href="files/01_Shopify_Bulk_Upload_Sample.xlsx" download>↓ Download .xlsx</a></div>
         </div>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <div class="shot"><img src="assets/shot-upload-tracker.png" alt="Daily upload tracker spreadsheet" loading="lazy"></div>
         <div class="body">
           <div class="tags"><span class="tag">Spreadsheets</span><span class="tag">Formulas</span><span class="tag">Reporting</span></div>
@@ -261,7 +307,7 @@
           <div class="dl"><a href="files/01_Shopify_Bulk_Upload_Sample.xlsx" download>↓ Download .xlsx</a></div>
         </div>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <div class="shot"><img src="assets/shot-scraper-code.png" alt="Python BeautifulSoup scraper code and terminal output" loading="lazy"></div>
         <div class="body">
           <div class="tags"><span class="tag">Python</span><span class="tag">BeautifulSoup</span><span class="tag">Automation</span></div>
@@ -270,7 +316,7 @@
           <div class="dl"><a href="files/scraper.py" download>↓ scraper.py</a></div>
         </div>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <div class="shot"><img src="assets/shot-scraped-data.png" alt="Scraped product data spreadsheet" loading="lazy"></div>
         <div class="body">
           <div class="tags"><span class="tag">Data</span><span class="tag">Web Scraping</span></div>
@@ -279,7 +325,7 @@
           <div class="dl"><a href="files/scraped_products.xlsx" download>↓ Download .xlsx</a></div>
         </div>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <div class="shot"><img src="assets/shot-ai-content.png" alt="AI product descriptions spreadsheet" loading="lazy"></div>
         <div class="body">
           <div class="tags"><span class="tag">AI</span><span class="tag">Content Writing</span><span class="tag">Prompting</span></div>
@@ -288,7 +334,7 @@
           <div class="dl"><a href="files/03_AI_Product_Content_Sample.xlsx" download>↓ Download .xlsx</a></div>
         </div>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <div class="shot"><img src="assets/shot-client-report.png" alt="Client KPI report spreadsheet" loading="lazy"></div>
         <div class="body">
           <div class="tags"><span class="tag">Client Reporting</span><span class="tag">Conditional Formatting</span></div>
@@ -297,24 +343,13 @@
           <div class="dl"><a href="files/04_Client_Report_Dashboard_Sample.xlsx" download>↓ Download .xlsx</a></div>
         </div>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <div class="shot"><img src="assets/shot-sop-doc.png" alt="SOP document for AI-assisted Shopify upload" loading="lazy"></div>
         <div class="body">
           <div class="tags"><span class="tag">Google Docs</span><span class="tag">Documentation</span></div>
           <h3>SOP: AI-Assisted Upload Workflow</h3>
           <p>A step-by-step standard operating procedure covering tools, workflow, QA checklist and daily targets, written so a new team member can follow it.</p>
           <div class="dl"><a href="files/05_SOP_AI_Shopify_Upload_Workflow.docx" download>↓ Download .docx</a></div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="shot" style="cursor:default;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand-deep),var(--brand))">
-          <div style="text-align:center;padding:24px;color:var(--bg)"><div style="font-size:clamp(2rem,1.5rem+2vw,3rem);font-weight:800;letter-spacing:-.02em">ContentPilot&nbsp;AI</div><div style="opacity:.85;margin-top:6px">CSV in → product content out</div></div>
-        </div>
-        <div class="body">
-          <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">OpenAI · Gemini · Claude</span></div>
-          <h3>ContentPilot AI: My Own Web App</h3>
-          <p>A full web app I built: upload a product CSV and it generates product titles, short descriptions and HTML descriptions with OpenAI, Gemini or Claude. Includes quality scoring, job history, login and CSV export.</p>
-          <div class="dl"><a href="https://contentpilot-ai-ochre.vercel.app" target="_blank" rel="noopener">↗ Live app</a><a href="https://github.com/sajawalleo/ContentPilot-AI" target="_blank" rel="noopener">↗ GitHub</a></div>
         </div>
       </article>
     </div>
@@ -324,8 +359,8 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><small>Toolkit</small><h2>Tools I use every day</h2></div>
-    <div class="chips">
+    <div class="sec-head reveal"><small>Toolkit</small><h2>Tools I use every day</h2></div>
+    <div class="chips reveal">
       <span class="chip">Shopify Admin</span><span class="chip">Shopify Bulk CSV Import</span><span class="chip">Claude</span><span class="chip">ChatGPT</span>
       <span class="chip">Gemini</span><span class="chip">Python</span><span class="chip">BeautifulSoup</span><span class="chip">Requests</span>
       <span class="chip">Google Sheets</span><span class="chip">Microsoft Excel</span><span class="chip">Google Docs</span><span class="chip">HTML5</span><span class="chip">CSS3</span>
@@ -335,19 +370,19 @@
 
 <section>
   <div class="wrap three">
-    <div class="box"><h3>🎓 Education</h3>
+    <div class="box reveal"><h3>Education</h3>
       <p><b>Diploma in Information Technology (DIT)</b><br>High Hope Institute · Oct 2024</p><br>
       <p><b>Matriculation</b><br>BISE Rawalpindi · 2022</p></div>
-    <div class="box"><h3>🌐 Languages</h3>
+    <div class="box reveal"><h3>Languages</h3>
       <ul><li><b>Urdu</b>: Native</li><li><b>Punjabi</b>: Native</li><li><b>Pashto</b>: Native</li><li><b>English</b>: Intermediate</li></ul></div>
-    <div class="box"><h3>⚡ Strengths</h3>
+    <div class="box reveal"><h3>Strengths</h3>
       <ul><li><b>Speed</b>: 400+ products a day</li><li><b>Accuracy</b>: QA before every import</li><li><b>Multitasking</b>: 2+ client projects at once</li><li><b>AI-first</b>: Claude, ChatGPT &amp; Gemini</li></ul></div>
   </div>
 </section>
 
 <section id="contact">
   <div class="wrap">
-    <div class="contact">
+    <div class="contact reveal">
       <h2>Let's work together</h2>
       <p>Looking for someone who can keep a large Shopify catalogue fast, clean and accurate? Let's talk.</p>
       <div class="cta">
@@ -379,6 +414,49 @@
   document.querySelectorAll('.card .shot img').forEach(img => img.onclick = () => { lb.querySelector('img').src = img.src; lb.classList.add('on'); });
   lb.onclick = () => lb.classList.remove('on');
   document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+  // ---------- Motion ----------
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // stagger siblings in grids
+  document.querySelectorAll('.work, .flow, .three, .stats').forEach(g => [...g.children].forEach((c, i) => c.style.setProperty('--stagger', (i % 4) * 90 + 'ms')));
+  document.querySelectorAll('.skills .fill').forEach((f, i) => f.style.setProperty('--i', i));
+
+  const countUp = el => {
+    const end = +el.dataset.count; if (reduce || end < 2) return;
+    const dur = end > 50 ? 1400 : 900, t0 = performance.now();
+    const tick = now => { const p = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(end * e); if (p < 1) requestAnimationFrame(tick); };
+    el.textContent = '0'; requestAnimationFrame(tick);
+  };
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in'); io.unobserve(en.target);
+      setTimeout(() => en.target.classList.add('done'), 1300);
+    }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    const so = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.querySelectorAll('[data-count]').forEach(countUp); so.unobserve(en.target);
+    }), { threshold: 0.4 });
+    document.querySelectorAll('.stats').forEach(el => setTimeout(() => so.observe(el), 500));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  }
+
+  // scroll progress, nav shadow, active link
+  const bar = document.getElementById('progress'), nav = document.querySelector('nav');
+  const navLinks = [...links.querySelectorAll('a')], secs = navLinks.map(a => document.querySelector(a.getAttribute('href')));
+  let ticking = false;
+  const onScroll = () => {
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
+    nav.classList.toggle('scrolled', h.scrollTop > 8);
+    let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 140) cur = i; });
+    navLinks.forEach((a, i) => a.classList.toggle('active', i === cur));
+    ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
 </script>
 </body>
 </html>
